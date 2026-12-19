@@ -7,15 +7,18 @@
 # it first (see docs/release-setup.md).
 set -euo pipefail
 
+# shellcheck source=vendor/scripts-common/all.sh
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/vendor/scripts-common/all.sh"
+
 repo=""
 while getopts "r:h" opt; do
   case "$opt" in
     r) repo="$OPTARG" ;;
-    *) sed -n '2,7p' "$0"; exit 1 ;;
+    *) usage_from_header; exit 1 ;;
   esac
 done
 shift $((OPTIND - 1))
-repo="${repo:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
+repo="${repo:-$(gh_current_repo)}"
 files=("$@")
 [[ ${#files[@]} -gt 0 ]] || files=(.github/rulesets/*.json)
 
